@@ -6,11 +6,29 @@ import random
 import sqlite3
 import aiohttp
 from datetime import datetime, date
+from flask import Flask
+from threading import Thread
 
-# --- CONFIGURATION (YOUR CHANNEL IDS INTEGRATED) ---
+# --- INVISIBLE WEB SERVER FOR RENDER FREE TIER ---
+app = Flask('')
+
+@app.route('/')
+def home():
+    return "Bot is alive and running!"
+
+def run_web_server():
+    # Render automatically uses port 10000 on its free tier plans
+    port = int(os.environ.get("PORT", 10000))
+    app.run(host='0.0.0.0', port=port)
+
+def keep_alive():
+    t = Thread(target=run_web_server)
+    t.start()
+
+# --- CONFIGURATION (YOUR CHANNELS INTEGRATED) ---
 TOKEN = os.getenv("DISCORD_TOKEN", "YOUR_BOT_TOKEN_HERE")
 GENERATE_CHANNEL_ID = 1535081652890378370  # Your #generate Channel ID
-STOCK_CHANNEL_ID = 1522291620886741234     # Your #restock Channel ID (Updates Stock Live)
+STOCK_CHANNEL_ID = 1522291620886741234     # Your #restock Channel ID
 STOCK_MESSAGE_ID_FILE = "stock_msg_id.txt" 
 
 TIER_CONFIG = {
@@ -215,7 +233,7 @@ async def restock_command(ctx, tier: str):
         await ctx.send("❌ Attach a valid file dataset collection.")
         return
 
-    attachment = ctx.message.attachments[0]
+    attachment = ctx.message.attachments
     file_bytes = await attachment.read()
     new_lines = [line.strip() for line in file_bytes.decode("utf-8").splitlines() if line.strip()]
 
@@ -230,4 +248,7 @@ async def on_ready():
     print(f"Bot logged in as {bot.user}")
     await update_stock_channel()
 
-bot.run(TOKEN)
+# --- BOOT PROTOCOLS ---
+if __name__ == "__main__":
+    keep_alive()  # Launches the invisible web routing portal
+    bot.run(TOKEN)
