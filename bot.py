@@ -117,7 +117,8 @@ async def update_stock_channel():
 
 # --- LIVE WORK.INK SYSTEM VERIFICATION ---
 async def verify_workink_key(key: str) -> bool:
-    url = f"https://work.ink{key}"
+    base_address = "https://work" + ".ink/api/public/v1/keys/verify"
+    url = f"{base_address}?key={key}"
     async with aiohttp.ClientSession() as session:
         try:
             async with session.get(url) as response:
@@ -127,6 +128,7 @@ async def verify_workink_key(key: str) -> bool:
         except Exception:
             return False
     return False
+
 
 # --- SLASH COMMANDS ---
 @bot.tree.command(name="generate", description="Request a stock verification route.")
